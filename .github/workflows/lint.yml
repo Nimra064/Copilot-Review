@@ -1,0 +1,37 @@
+name: Lint & Static Checks (Layer 1)
+
+# Deterministic, fast checks that run before Copilot's agentic PR review
+# spends any effort. Catches syntax, formatting, typing, and obvious
+# security smells for near-zero cost. This is a required status check —
+# wire it into branch protection so PRs can't merge with this failing.
+
+on:
+  push:
+    branches: ["**"]
+  pull_request:
+    types: [opened, synchronize, reopened]
+
+jobs:
+  python:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+
+      - name: Install dev tools
+        run: pip install ruff mypy bandit
+
+      - name: ruff lint
+        run: ruff check .
+
+      - name: ruff format check
+        run: ruff format --check .
+
+      - name: mypy
+        run: mypy backend frontend
+
+      - name: bandit (security)
+        run: bandit -r backend frontend -ll
