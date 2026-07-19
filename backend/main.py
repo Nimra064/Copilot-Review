@@ -97,8 +97,8 @@ def gemini_reply(message: str, history: list[Message]) -> str | None:
     if not api_key:
         return None
     try:
-        from google import genai  # type: ignore
-        from google.genai import types  # type: ignore
+        from google import genai
+        from google.genai import types
 
         client = genai.Client(api_key=api_key)
 
